@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "中文输入统计",
+  "version": "1.1.7",
+  "description": "统计中文输入时的慢字和错字，帮助改进输入习惯",
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "background": {
+    "service_worker": "src/background/background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/content/content.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/settings/settings.html",
+        "src/statistics/statistics.html",
+        "styles/base.css"
+      ],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

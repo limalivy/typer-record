@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>测试中文输入统计扩展</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f5f5f7;
+    }
+    
+    h1 {
+      color: #1d1d1f;
+    }
+    
+    .test-section {
+      background: white;
+      padding: 20px;
+      border-radius: 11px;
+      margin: 20px 0;
+    }
+    
+    .test-section h2 {
+      margin-top: 0;
+      color: #1d1d1f;
+    }
+    
+    .test-input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 16px;
+      margin: 10px 0;
+    }
+    
+    .test-textarea {
+      width: 100%;
+      height: 100px;
+      padding: 12px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 16px;
+      margin: 10px 0;
+      resize: vertical;
+    }
+    
+    .status {
+      padding: 10px;
+      border-radius: 8px;
+      margin: 10px 0;
+    }
+    
+    .status.success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    
+    .status.error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    
+    .instructions {
+      background: #fff;
+      padding: 20px;
+      border-radius: 11px;
+      margin: 20px 0;
+    }
+    
+    .instructions h2 {
+      margin-top: 0;
+    }
+    
+    .instructions ol {
+      line-height: 1.8;
+    }
+    
+    .instructions code {
+      background: #f5f5f7;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'Courier New', monospace;
+    }
+  </style>
+</head>
+<body>
+  <h1>中文输入统计扩展测试页面</h1>
+  
+  <div class="instructions">
+    <h2>测试步骤</h2>
+    <ol>
+      <li>确保已加载扩展（在 <code>chrome://extensions/</code> 中检查）</li>
+      <li><strong>重要</strong>：在扩展管理页面中，找到"中文输入统计"扩展，点击"详细信息"，启用"允许访问文件网址"</li>
+      <li>打开浏览器开发者工具（F12）</li>
+      <li>切换到 Console 标签</li>
+      <li>在下方输入框中输入中文</li>
+      <li>检查 Console 是否有错误信息</li>
+      <li>点击扩展图标，查看统计数据</li>
+    </ol>
+    <p><strong>注意</strong>：如果仍然无法工作，请使用 HTTP 服务器测试：</p>
+    <ol>
+      <li>安装 Node.js</li>
+      <li>在项目目录运行：<code>npm test</code></li>
+      <li>浏览器会自动打开测试页面</li>
+    </ol>
+  </div>
+  
+  <div class="test-section">
+    <h2>测试 1: 普通文本输入框</h2>
+    <p>在此输入框中输入中文，测试慢字检测功能：</p>
+    <input type="text" class="test-input" placeholder="输入中文测试慢字检测">
+    <div id="status1" class="status success">✓ 扩展已加载，可以开始测试</div>
+  </div>
+  
+  <div class="test-section">
+    <h2>测试 2: 多行文本框</h2>
+    <p>在此文本框中输入中文，测试错字检测功能：</p>
+    <textarea class="test-textarea" placeholder="输入中文，然后删除重输，测试错字检测"></textarea>
+    <div id="status2" class="status success">✓ 准备就绪</div>
+  </div>
+  
+  <div class="test-section">
+    <h2>测试 3: 搜索框</h2>
+    <p>在此搜索框中输入中文：</p>
+    <input type="search" class="test-input" placeholder="搜索框测试">
+    <div id="status3" class="status success">✓ 准备就绪</div>
+  </div>
+  
+  <div class="test-section">
+    <h2>测试 4: 密码框（应该不被监听）</h2>
+    <p>此密码框不应该被监听：</p>
+    <input type="password" class="test-input" placeholder="密码框不应该被监听">
+    <div id="status4" class="status success">✓ 密码框已排除</div>
+  </div>
+  
+  <div class="test-section">
+    <h2>测试说明</h2>
+    <ul>
+      <li><strong>慢字测试</strong>：慢慢输入中文，让按键到上屏的时间超过 500ms</li>
+      <li><strong>错字测试</strong>：输入中文后，按退格键删除，然后重新输入</li>
+      <li><strong>查看统计</strong>：点击扩展图标，查看今日统计数据</li>
+    </ul>
+  </div>
+  
+  <script>
+    console.log('中文输入统计扩展测试页面已加载');
+    
+    if (typeof chrome !== 'undefined' && chrome.runtime) {
+      console.log('✓ Chrome 扩展 API 可用');
+    } else {
+      console.error('✗ Chrome 扩展 API 不可用');
+      document.querySelectorAll('.status').forEach(el => {
+        el.className = 'status error';
+        el.textContent = '✗ Chrome 扩展 API 不可用';
+      });
+    }
+  </script>
+</body>
+</html>

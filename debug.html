@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>调试工具 - 中文输入统计</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f5f5f7;
+    }
+    
+    h1 {
+      color: #1d1d1f;
+    }
+    
+    .section {
+      background: white;
+      padding: 20px;
+      border-radius: 11px;
+      margin: 20px 0;
+    }
+    
+    .section h2 {
+      margin-top: 0;
+      color: #1d1d1f;
+      border-bottom: 2px solid #e0e0e0;
+      padding-bottom: 10px;
+    }
+    
+    .log {
+      background: #1d1d1f;
+      color: #00ff00;
+      padding: 15px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 14px;
+      max-height: 300px;
+      overflow-y: auto;
+      margin: 10px 0;
+    }
+    
+    .log .error {
+      color: #ff6b6b;
+    }
+    
+    .log .warn {
+      color: #ffd93d;
+    }
+    
+    .log .success {
+      color: #6bcb77;
+    }
+    
+    .log .info {
+      color: #4d96ff;
+    }
+    
+    .button {
+      background: #0066cc;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 5px;
+    }
+    
+    .button:hover {
+      background: #0052a3;
+    }
+    
+    .button.danger {
+      background: #dc3545;
+    }
+    
+    .button.danger:hover {
+      background: #c82333;
+    }
+    
+    .status {
+      padding: 10px;
+      border-radius: 8px;
+      margin: 10px 0;
+      text-align: center;
+      font-weight: bold;
+    }
+    
+    .status.success {
+      background: #d4edda;
+      color: #155724;
+    }
+    
+    .status.error {
+      background: #f8d7da;
+      color: #721c24;
+    }
+    
+    .status.loading {
+      background: #fff3cd;
+      color: #856404;
+    }
+    
+    .test-input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 16px;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔧 调试工具</h1>
+  
+  <div class="section">
+    <h2>1. 扩展状态检查</h2>
+    <div id="status" class="status loading">正在检查...</div>
+    <button class="button" onclick="checkExtension()">重新检查</button>
+  </div>
+  
+  <div class="section">
+    <h2>2. 运行日志</h2>
+    <div id="log" class="log"></div>
+    <button class="button" onclick="clearLog()">清除日志</button>
+  </div>
+  
+  <div class="section">
+    <h2>3. 存储数据</h2>
+    <button class="button" onclick="checkStorage()">查看存储数据</button>
+    <button class="button danger" onclick="clearStorage()">清除所有数据</button>
+    <div id="storage-log" class="log" style="margin-top: 10px;"></div>
+  </div>
+  
+  <div class="section">
+    <h2>4. 功能测试</h2>
+    <p>在下方输入框中输入中文，测试扩展功能：</p>
+    <input type="text" class="test-input" placeholder="输入中文测试" id="test-input">
+    <div id="test-log" class="log" style="margin-top: 10px;"></div>
+  </div>
+  
+  <script>
+    const logEl = document.getElementById('log');
+    const statusEl = document.getElementById('status');
+    const storageLogEl = document.getElementById('storage-log');
+    const testLogEl = document.getElementById('test-log');
+    
+    function log(message, type = 'info') {
+      const timestamp = new Date().toLocaleTimeString();
+      const line = document.createElement('div');
+      line.className = type;
+      line.textContent = `[${timestamp}] ${message}`;
+      logEl.appendChild(line);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+    
+    function clearLog() {
+      logEl.innerHTML = '';
+    }
+    
+    function checkExtension() {
+      statusEl.className = 'status loading';
+      statusEl.textContent = '正在检查...';
+      
+      log('开始检查扩展状态...', 'info');
+      
+      if (typeof chrome === 'undefined' || !chrome.runtime) {
+        statusEl.className = 'status error';
+        statusEl.textContent = '✗ Chrome 扩展 API 不可用';
+        log('Chrome 扩展 API 不可用', 'error');
+        log('请确认扩展已加载并启用', 'warn');
+        return;
+      }
+      
+      log('Chrome 扩展 API 可用', 'success');
+      
+      chrome.runtime.sendMessage({ type: 'getSettings' }, (response) => {
+        if (chrome.runtime.lastError) {
+          statusEl.className = 'status error';
+          statusEl.textContent = '✗ 扩展通信失败';
+          log(`通信失败: ${chrome.runtime.lastError.message}`, 'error');
+          return;
+        }
+        
+        if (!response) {
+          statusEl.className = 'status error';
+          statusEl.textContent = '✗ 无响应';
+          log('Background 未响应', 'error');
+          return;
+        }
+        
+        if (response.error) {
+          statusEl.className = 'status error';
+          statusEl.textContent = '✗ 扩展返回错误';
+          log(`Background 错误: ${response.error}`, 'error');
+          return;
+        }
+        
+        statusEl.className = 'status success';
+        statusEl.textContent = '✓ 扩展工作正常';
+        log('扩展工作正常', 'success');
+        log(`当前设置: ${JSON.stringify(response, null, 2)}`, 'info');
+      });
+    }
+    
+    function checkStorage() {
+      storageLogEl.innerHTML = '';
+      
+      if (typeof chrome === 'undefined' || !chrome.storage) {
+        storageLogEl.innerHTML = '<div class="error">Chrome 扩展 API 不可用</div>';
+        return;
+      }
+      
+      chrome.storage.local.get(null, (result) => {
+        if (chrome.runtime.lastError) {
+          storageLogEl.innerHTML = `<div class="error">读取失败: ${chrome.runtime.lastError.message}</div>`;
+          return;
+        }
+        
+        const settings = result.settings || {};
+        const statistics = result.statistics || { slowWords: [], errorWords: [] };
+        
+        const output = [
+          '<div class="success">=== 设置 ===</div>',
+          JSON.stringify(settings, null, 2),
+          '',
+          '<div class="success">=== 统计数据 ===</div>',
+          `慢字数量: ${statistics.slowWords.length}`,
+          `错字数量: ${statistics.errorWords.length}`,
+          '',
+          '<div class="info">=== 最近 5 条慢字记录 ===</div>',
+          JSON.stringify(statistics.slowWords.slice(-5), null, 2),
+          '',
+          '<div class="info">=== 最近 5 条错字记录 ===</div>',
+          JSON.stringify(statistics.errorWords.slice(-5), null, 2)
+        ].join('\n');
+        
+        storageLogEl.innerHTML = `<pre>${output}</pre>`;
+      });
+    }
+    
+    function clearStorage() {
+      if (!confirm('确定要清除所有数据吗？此操作不可恢复！')) {
+        return;
+      }
+      
+      if (typeof chrome === 'undefined' || !chrome.storage) {
+        alert('Chrome 扩展 API 不可用');
+        return;
+      }
+      
+      chrome.storage.local.clear(() => {
+        if (chrome.runtime.lastError) {
+          alert(`清除失败: ${chrome.runtime.lastError.message}`);
+        } else {
+          alert('数据已清除');
+          storageLogEl.innerHTML = '<div class="success">数据已清除</div>';
+        }
+      });
+    }
+    
+    // 监听输入事件
+    const testInput = document.getElementById('test-input');
+    let lastValue = '';
+    
+    testInput.addEventListener('input', (event) => {
+      const currentValue = event.target.value;
+      const added = currentValue.slice(lastValue.length);
+      
+      if (added) {
+        const chineseChars = added.match(/[\u4e00-\u9fa5]+/g);
+        if (chineseChars) {
+          const text = chineseChars.join('');
+          testLogEl.innerHTML += `<div class="success">检测到中文输入: "${text}"</div>`;
+        }
+      }
+      
+      lastValue = currentValue;
+    });
+    
+    // 页面加载时自动检查
+    window.addEventListener('load', checkExtension);
+  </script>
+</body>
+</html>

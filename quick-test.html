@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>快速测试 - 中文输入统计</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 600px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f5f5f7;
+    }
+    
+    h1 {
+      color: #1d1d1f;
+      text-align: center;
+    }
+    
+    .alert {
+      background: #fff;
+      padding: 20px;
+      border-radius: 11px;
+      margin: 20px 0;
+      border-left: 4px solid #0066cc;
+    }
+    
+    .alert.error {
+      border-left-color: #dc3545;
+      background: #f8d7da;
+    }
+    
+    .alert.success {
+      border-left-color: #28a745;
+      background: #d4edda;
+    }
+    
+    .step {
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      margin: 10px 0;
+    }
+    
+    .step-number {
+      display: inline-block;
+      width: 30px;
+      height: 30px;
+      background: #0066cc;
+      color: white;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 30px;
+      margin-right: 10px;
+    }
+    
+    code {
+      background: #f5f5f7;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+    }
+    
+    .test-area {
+      background: white;
+      padding: 20px;
+      border-radius: 11px;
+      margin: 20px 0;
+    }
+    
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 16px;
+      margin: 10px 0;
+    }
+    
+    .status {
+      padding: 10px;
+      border-radius: 8px;
+      margin: 10px 0;
+      text-align: center;
+      font-weight: bold;
+    }
+    
+    .status.loading {
+      background: #fff3cd;
+      color: #856404;
+    }
+    
+    .status.success {
+      background: #d4edda;
+      color: #155724;
+    }
+    
+    .status.error {
+      background: #f8d7da;
+      color: #721c24;
+    }
+  </style>
+</head>
+<body>
+  <h1>🚀 快速测试</h1>
+  
+  <div id="status" class="status loading">
+    正在检查扩展状态...
+  </div>
+  
+  <div id="instructions" class="alert" style="display: none;">
+    <h3>⚠️ 扩展未加载</h3>
+    <p>请按照以下步骤操作：</p>
+    
+    <div class="step">
+      <span class="step-number">1</span>
+      <strong>打开扩展管理页面</strong><br>
+      在地址栏输入：<code>chrome://extensions/</code>
+    </div>
+    
+    <div class="step">
+      <span class="step-number">2</span>
+      <strong>确认扩展已启用</strong><br>
+      找到"中文输入统计"扩展，确保开关是开启状态
+    </div>
+    
+    <div class="step">
+      <span class="step-number">3</span>
+      <strong>重新加载扩展</strong><br>
+      点击扩展卡片上的"重新加载"按钮（刷新图标）
+    </div>
+    
+    <div class="step">
+      <span class="step-number">4</span>
+      <strong>刷新本页面</strong><br>
+      按 <code>F5</code> 或 <code>Ctrl+R</code> 刷新页面
+    </div>
+    
+    <div class="step">
+      <span class="step-number">5</span>
+      <strong>检查 Service Worker</strong><br>
+      在扩展卡片上，点击蓝色的"service worker"链接，查看是否有错误
+    </div>
+  </div>
+  
+  <div id="test-area" class="test-area" style="display: none;">
+    <h3>✅ 扩展已加载</h3>
+    <p>在下方输入框中输入中文进行测试：</p>
+    
+    <label>
+      <strong>测试输入框：</strong>
+      <input type="text" placeholder="输入中文测试慢字检测" id="test-input">
+    </label>
+    
+    <label>
+      <strong>测试文本框：</strong>
+      <textarea placeholder="输入中文，删除后重输测试错字检测" rows="3"></textarea>
+    </label>
+    
+    <p><small>💡 提示：慢慢输入（超过 500ms）会被记录为慢字，删除后重输会被记录为错字</small></p>
+  </div>
+  
+  <script>
+    function checkExtension() {
+      const statusEl = document.getElementById('status');
+      const instructionsEl = document.getElementById('instructions');
+      const testAreaEl = document.getElementById('test-area');
+      
+      // 检查 Chrome API
+      if (typeof chrome === 'undefined' || !chrome.runtime) {
+        statusEl.className = 'status error';
+        statusEl.textContent = '✗ Chrome 扩展 API 不可用';
+        instructionsEl.style.display = 'block';
+        return;
+      }
+      
+      // 检查是否能与 background 通信
+      try {
+        chrome.runtime.sendMessage({ type: 'getSettings' }, (response) => {
+          if (chrome.runtime.lastError) {
+            statusEl.className = 'status error';
+            statusEl.textContent = '✗ 扩展通信失败: ' + chrome.runtime.lastError.message;
+            instructionsEl.style.display = 'block';
+            console.error('Extension communication error:', chrome.runtime.lastError);
+          } else if (response && response.error) {
+            statusEl.className = 'status error';
+            statusEl.textContent = '✗ 扩展返回错误: ' + response.error;
+            instructionsEl.style.display = 'block';
+            console.error('Extension returned error:', response.error);
+          } else {
+            statusEl.className = 'status success';
+            statusEl.textContent = '✓ 扩展工作正常！';
+            testAreaEl.style.display = 'block';
+            console.log('Settings loaded:', response);
+          }
+        });
+      } catch (error) {
+        statusEl.className = 'status error';
+        statusEl.textContent = '✗ 检查失败: ' + error.message;
+        instructionsEl.style.display = 'block';
+        console.error('Check failed:', error);
+      }
+    }
+    
+    // 页面加载时检查
+    window.addEventListener('load', checkExtension);
+    
+    // 每 5 秒检查一次
+    setInterval(checkExtension, 5000);
+  </script>
+</body>
+</html>

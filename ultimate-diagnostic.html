@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>终极诊断工具</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 900px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f5f5f7;
+    }
+    
+    h1 {
+      color: #1d1d1f;
+      text-align: center;
+    }
+    
+    .alert {
+      padding: 20px;
+      border-radius: 11px;
+      margin: 20px 0;
+    }
+    
+    .alert.critical {
+      background: #f8d7da;
+      border: 2px solid #dc3545;
+      color: #721c24;
+    }
+    
+    .section {
+      background: white;
+      padding: 20px;
+      border-radius: 11px;
+      margin: 20px 0;
+    }
+    
+    .section h2 {
+      margin-top: 0;
+      color: #1d1d1f;
+      border-bottom: 2px solid #e0e0e0;
+      padding-bottom: 10px;
+    }
+    
+    .check {
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border-left: 4px solid #ccc;
+    }
+    
+    .check.pending {
+      border-left-color: #ffc107;
+      background: #fff9e6;
+    }
+    
+    .check.success {
+      border-left-color: #28a745;
+      background: #d4edda;
+    }
+    
+    .check.error {
+      border-left-color: #dc3545;
+      background: #f8d7da;
+    }
+    
+    .button {
+      background: #0066cc;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 5px;
+    }
+    
+    .button:hover {
+      background: #0052a3;
+    }
+    
+    .button.danger {
+      background: #dc3545;
+    }
+    
+    code {
+      background: #f5f5f7;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+      color: #d63384;
+    }
+    
+    .code-block {
+      background: #1d1d1f;
+      color: #00ff00;
+      padding: 15px;
+      border-radius: 8px;
+      font-family: monospace;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+    
+    ol, ul {
+      line-height: 1.8;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔬 终极诊断工具</h1>
+  
+  <div class="alert critical">
+    <h3>🚨 严重问题：Content Script 未注入</h3>
+    <p>您遇到的问题：<strong>Content Script 未注入到页面</strong>。</p>
+    <p>这意味着扩展的核心功能无法工作。请按照以下步骤逐一检查。</p>
+  </div>
+  
+  <div class="section">
+    <h2>📋 诊断步骤</h2>
+    
+    <div class="check pending" id="check1">
+      <h3>步骤 1: 检查扩展是否有错误</h3>
+      <ol>
+        <li>打开 <code>chrome://extensions/</code></li>
+        <li>找到"中文输入统计"扩展</li>
+        <li>查看扩展卡片上是否有红色的<strong>"错误"</strong>按钮</li>
+      </ol>
+      <p><strong>如果有错误按钮</strong>：</p>
+      <ul>
+        <li>点击"错误"按钮查看详细信息</li>
+        <li>截图错误信息</li>
+        <li>告诉我具体的错误内容</li>
+      </ul>
+      <p><strong>如果没有错误按钮</strong>：</p>
+      <ul>
+        <li>继续下一步</li>
+      </ul>
+    </div>
+    
+    <div class="check pending" id="check2">
+      <h3>步骤 2: 检查 Service Worker</h3>
+      <ol>
+        <li>在扩展卡片上，找到蓝色的<strong>"service worker"</strong>链接</li>
+        <li>点击它，会打开开发者工具</li>
+        <li>查看 Console 标签</li>
+      </ol>
+      <p><strong>预期输出</strong>：</p>
+      <div class="code-block">Settings updated to version 1.0.2</div>
+      <p><strong>如果有错误</strong>：</p>
+      <ul>
+        <li>截图错误信息</li>
+        <li>告诉我具体的错误内容</li>
+      </ul>
+    </div>
+    
+    <div class="check pending" id="check3">
+      <h3>步骤 3: 检查 Content Script 是否有语法错误</h3>
+      <ol>
+        <li>在本页面按 <code>F12</code> 打开开发者工具</li>
+        <li>切换到 Console 标签</li>
+        <li>查看是否有红色错误信息</li>
+      </ol>
+      <p><strong>特别注意</strong>：</p>
+      <ul>
+        <li>是否有 <code>Content script load failed</code> 错误</li>
+        <li>是否有 JavaScript 语法错误</li>
+      </ul>
+      <p><strong>如果有错误</strong>：</p>
+      <ul>
+        <li>截图错误信息</li>
+        <li>告诉我具体的错误内容</li>
+      </ul>
+    </div>
+    
+    <div class="check pending" id="check4">
+      <h3>步骤 4: 手动检查 Content Script</h3>
+      <p>在浏览器 Console 中运行以下代码：</p>
+      <div class="code-block">// 检查 Content Script 是否注入
+console.log('window.inputMonitor:', window.inputMonitor);
+
+// 检查 Chrome API
+console.log('chrome:', typeof chrome);
+console.log('chrome.runtime:', typeof chrome !== 'undefined' ? typeof chrome.runtime : 'undefined');
+
+// 检查 storage
+if (typeof chrome !== 'undefined' && chrome.storage) {
+  chrome.storage.local.get(null, (result) => {
+    console.log('Storage:', result);
+  });
+}</div>
+      <button class="button" onclick="runManualCheck()">运行检查</button>
+      <div id="manualCheckResult"></div>
+    </div>
+    
+    <div class="check pending" id="check5">
+      <h3>步骤 5: 尝试重新加载扩展</h3>
+      <ol>
+        <li>打开 <code>chrome://extensions/</code></li>
+        <li>找到"中文输入统计"扩展</li>
+        <li>点击<strong>"移除"</strong>按钮</li>
+        <li>点击<strong>"加载已解压的扩展程序"</strong></li>
+        <li>选择项目目录：<code>g:\workspace\my_web_input</code></li>
+        <li>点击"选择文件夹"</li>
+        <li>等待扩展加载完成</li>
+        <li>刷新本页面（F5）</li>
+      </ol>
+    </div>
+    
+    <div class="check pending" id="check6">
+      <h3>步骤 6: 检查文件路径</h3>
+      <p>确认以下文件存在：</p>
+      <div class="code-block">g:\workspace\my_web_input\manifest.json
+g:\workspace\my_web_input\src\content\content.js
+g:\workspace\my_web_input\src\background\background.js
+g:\workspace\my_web_input\icons\icon16.png
+g:\workspace\my_web_input\icons\icon48.png
+g:\workspace\my_web_input\icons\icon128.png</div>
+      <button class="button" onclick="checkFiles()">检查文件（需要在控制台查看结果）</button>
+    </div>
+  </div>
+  
+  <div class="section">
+    <h2>🎯 如果以上步骤都正常</h2>
+    <p>如果以上步骤都检查完毕，没有发现错误，但 Content Script 仍然未注入，可能是以下原因：</p>
+    
+    <ol>
+      <li><strong>Chrome 版本问题</strong>：
+        <ul>
+          <li>确认 Chrome 版本 >= 88（支持 Manifest V3）</li>
+          <li>在地址栏输入 <code>chrome://version/</code> 查看版本</li>
+        </ul>
+      </li>
+      
+      <li><strong>扩展冲突</strong>：
+        <ul>
+          <li>尝试禁用其他扩展</li>
+          <li>只保留"中文输入统计"扩展</li>
+        </ul>
+      </li>
+      
+      <li><strong>权限问题</strong>：
+        <ul>
+          <li>确认扩展有 storage 和 activeTab 权限</li>
+          <li>在扩展管理页面查看权限</li>
+        </ul>
+      </li>
+      
+      <li><strong>浏览器缓存问题</strong>：
+        <ul>
+          <li>清除浏览器缓存</li>
+          <li>重启浏览器</li>
+        </ul>
+      </li>
+    </ol>
+  </div>
+  
+  <div class="section">
+    <h2>📞 需要提供的信息</h2>
+    <p>如果问题仍然存在，请提供以下信息：</p>
+    
+    <ol>
+      <li><strong>扩展管理页面截图</strong>：
+        <ul>
+          <li>显示"中文输入统计"扩展</li>
+          <li>显示是否有"错误"按钮</li>
+        </ul>
+      </li>
+      
+      <li><strong>Service Worker Console 截图</strong>：
+        <ul>
+          <li>点击"service worker"后看到的内容</li>
+        </ul>
+      </li>
+      
+      <li><strong>浏览器 Console 截图</strong>：
+        <ul>
+          <li>在本页面按 F12 看到的内容</li>
+          <li>特别是错误信息</li>
+        </ul>
+      </li>
+      
+      <li><strong>Chrome 版本</strong>：
+        <ul>
+          <li>在地址栏输入 <code>chrome://version/</code></li>
+          <li>告诉我版本号</li>
+        </ul>
+      </li>
+      
+      <li><strong>手动检查结果</strong>：
+        <ul>
+          <li>运行步骤 4 的代码后的输出</li>
+        </ul>
+      </li>
+    </ol>
+  </div>
+  
+  <script>
+    function runManualCheck() {
+      const resultEl = document.getElementById('manualCheckResult');
+      resultEl.innerHTML = '<div class="check pending">正在检查...</div>';
+      
+      setTimeout(() => {
+        let output = [];
+        
+        output.push('window.inputMonitor: ' + typeof window.inputMonitor);
+        output.push('chrome: ' + typeof chrome);
+        output.push('chrome.runtime: ' + (typeof chrome !== 'undefined' ? typeof chrome.runtime : 'undefined'));
+        
+        if (typeof chrome !== 'undefined' && chrome.storage) {
+          chrome.storage.local.get(null, (result) => {
+            output.push('Storage: ' + JSON.stringify(result, null, 2));
+            resultEl.innerHTML = '<div class="check error"><pre>' + output.join('\n') + '</pre></div>';
+          });
+        } else {
+          resultEl.innerHTML = '<div class="check error"><pre>' + output.join('\n') + '</pre></div>';
+        }
+      }, 100);
+    }
+    
+    function checkFiles() {
+      console.log('请在控制台查看文件检查结果');
+      console.log('manifest.json 应该存在');
+      console.log('src/content/content.js 应该存在');
+      console.log('src/background/background.js 应该存在');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>统计 - 中文输入统计</title>
+  <link rel="stylesheet" href="../../styles/base.css">
+  <style>
+    body {
+      background-color: var(--color-canvas-parchment);
+      padding: var(--spacing-xxl);
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      margin-bottom: var(--spacing-xl);
+    }
+
+    .page-header h1 {
+      font-size: 40px;
+      font-weight: 600;
+    }
+
+    .filters {
+      display: flex;
+      gap: var(--spacing-md);
+      margin-bottom: var(--spacing-lg);
+    }
+
+    .filter-group {
+      flex: 1;
+    }
+
+    .filter-group label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: var(--spacing-xs);
+    }
+
+    .filter-group select {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--color-hairline);
+      border-radius: var(--rounded-md);
+      font-size: 14px;
+      background-color: var(--color-canvas);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0;
+      margin-bottom: var(--spacing-lg);
+      border-bottom: 2px solid var(--color-hairline);
+    }
+
+    .tab-btn {
+      padding: var(--spacing-sm) var(--spacing-lg);
+      font-size: 17px;
+      font-weight: 600;
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: var(--color-ink-muted-48);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+      margin-bottom: -2px;
+    }
+
+    .tab-btn:hover {
+      color: var(--color-ink);
+    }
+
+    .tab-btn.active {
+      color: var(--color-ink);
+      border-bottom-color: var(--color-primary);
+    }
+
+    .tab-btn .tab-count {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--color-ink-muted-48);
+      margin-left: 4px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .section {
+      background-color: var(--color-canvas);
+      border-radius: var(--rounded-lg);
+      padding: var(--spacing-lg);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--spacing-md);
+    }
+
+    .section h2 {
+      font-size: 21px;
+      font-weight: 600;
+      margin-bottom: 0;
+    }
+
+    .section h2 .count {
+      font-size: 17px;
+      font-weight: 400;
+      color: var(--color-ink-muted-48);
+      margin-left: var(--spacing-xs);
+    }
+
+    .word-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-sm);
+    }
+
+    .word-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--spacing-md);
+      background-color: var(--color-surface-pearl);
+      border-radius: var(--rounded-md);
+    }
+
+    .word-info {
+      flex: 1;
+    }
+
+    .word-text {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    .word-domain {
+      font-size: 14px;
+      color: var(--color-ink-muted-48);
+      margin-top: var(--spacing-xxs);
+    }
+
+    .word-stats {
+      font-size: 14px;
+      color: var(--color-ink-muted-80);
+    }
+
+    .empty-message {
+      text-align: center;
+      padding: var(--spacing-xl);
+      color: var(--color-ink-muted-48);
+    }
+
+    .filter-group-action {
+      flex: 0 0 auto;
+      align-self: flex-end;
+    }
+
+    .filter-group .toggle-switch {
+      display: inline-flex;
+      margin-bottom: 0;
+    }
+
+    .toggle-switch {
+      align-items: center;
+      gap: var(--spacing-xs);
+      cursor: pointer;
+    }
+
+    .toggle-switch input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-switch .toggle-track {
+      width: 44px;
+      height: 24px;
+      background-color: var(--color-hairline);
+      border-radius: var(--rounded-pill);
+      transition: background-color 0.2s;
+      position: relative;
+    }
+
+    .toggle-switch input:checked + .toggle-track {
+      background-color: var(--color-primary);
+    }
+
+    .toggle-switch .toggle-track::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      background-color: var(--color-canvas);
+      border-radius: 50%;
+      transition: transform 0.2s;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .toggle-switch input:checked + .toggle-track::after {
+      transform: translateX(20px);
+    }
+
+    .toggle-switch .toggle-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+  </style>
+</head>
+<body>
+  <div class="page-header">
+    <h1>统计</h1>
+  </div>
+
+  <div class="filters">
+    <div class="filter-group">
+      <label for="domainFilter">域名</label>
+      <select id="domainFilter">
+        <option value="*">全部</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="minCountFilter">最小次数</label>
+      <select id="minCountFilter">
+        <option value="1">1</option>
+        <option value="3">3</option>
+        <option value="5">5</option>
+        <option value="10">10</option>
+      </select>
+    </div>
+
+    <div class="filter-group filter-group-action">
+      <label class="toggle-switch">
+        <input type="checkbox" id="copyWithCountToggle">
+        <span class="toggle-track"></span>
+        <span class="toggle-label">复制频次</span>
+      </label>
+    </div>
+
+    <div class="filter-group filter-group-action">
+      <button class="button-secondary" id="exportBtn">导出数据</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="slow">慢字统计<span class="tab-count" id="slowTabCount">(0)</span></button>
+    <button class="tab-btn" data-tab="error">错字统计<span class="tab-count" id="errorTabCount">(0)</span></button>
+  </div>
+
+  <div class="tab-panel active" id="slowTabPanel">
+    <div class="section">
+      <div class="section-header">
+        <h2>慢字统计 <span class="count" id="slowWordsTotal">(0 次)</span></h2>
+        <button class="button-secondary" id="copyAllSlowBtn">复制全部</button>
+      </div>
+      <div class="word-list" id="slowWordsList">
+        <div class="empty-message">暂无慢字统计</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="errorTabPanel">
+    <div class="section">
+      <div class="section-header">
+        <h2>错字统计 <span class="count" id="errorWordsTotal">(0 次)</span></h2>
+        <button class="button-secondary" id="copyAllErrorBtn">复制全部</button>
+      </div>
+      <div class="word-list" id="errorWordsList">
+        <div class="empty-message">暂无错字统计</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="statistics.js"></script>
+</body>
+</html>

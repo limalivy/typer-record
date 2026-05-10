@@ -1,0 +1,9 @@
+{
+  "name": "chinese-input-tracker",
+  "version": "1.0.0",
+  "description": "中文输入统计 Chrome 扩展",
+  "scripts": {
+    "test": "npx http-server -p 8080 -o test.html",
+    "start": "npx http-server -p 8080 -o"
+  }
+}

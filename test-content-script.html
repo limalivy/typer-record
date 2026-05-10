@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Content Script 注入测试</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f5f5f7;
+    }
+    
+    h1 {
+      color: #1d1d1f;
+    }
+    
+    .section {
+      background: white;
+      padding: 20px;
+      border-radius: 11px;
+      margin: 20px 0;
+    }
+    
+    .status {
+      padding: 15px;
+      border-radius: 8px;
+      margin: 10px 0;
+      font-weight: bold;
+    }
+    
+    .status.success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    
+    .status.error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    
+    .status.warning {
+      background: #fff3cd;
+      color: #856404;
+      border: 1px solid #ffeeba;
+    }
+    
+    .test-input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 16px;
+      margin: 10px 0;
+    }
+    
+    .log {
+      background: #1d1d1f;
+      color: #00ff00;
+      padding: 15px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 14px;
+      max-height: 300px;
+      overflow-y: auto;
+      margin: 10px 0;
+    }
+    
+    .button {
+      background: #0066cc;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 5px;
+    }
+    
+    .button:hover {
+      background: #0052a3;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔬 Content Script 注入测试</h1>
+  
+  <div class="section">
+    <h2>1. 检查 Content Script 是否注入</h2>
+    <div id="check1" class="status warning">正在检查...</div>
+    <button class="button" onclick="checkContentScript()">重新检查</button>
+  </div>
+  
+  <div class="section">
+    <h2>2. 检查 Chrome API</h2>
+    <div id="check2" class="status warning">正在检查...</div>
+    <button class="button" onclick="checkChromeAPI()">重新检查</button>
+  </div>
+  
+  <div class="section">
+    <h2>3. 测试输入监听</h2>
+    <p>在下方输入框中输入中文，查看是否被监听：</p>
+    <input type="text" class="test-input" placeholder="输入中文测试" id="test-input">
+    <div id="log" class="log"></div>
+  </div>
+  
+  <div class="section">
+    <h2>4. 解决方案</h2>
+    <div id="solution"></div>
+  </div>
+  
+  <script>
+    const logEl = document.getElementById('log');
+    
+    function log(message) {
+      const timestamp = new Date().toLocaleTimeString();
+      logEl.innerHTML += `<div>[${timestamp}] ${message}</div>`;
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+    
+    function checkContentScript() {
+      const check1El = document.getElementById('check1');
+      
+      // 检查是否有全局变量（Content Script 创建的）
+      if (typeof window.inputMonitor !== 'undefined') {
+        check1El.className = 'status success';
+        check1El.innerHTML = '✅ Content Script 已注入<br>检测到 InputMonitor 实例';
+        log('✅ Content Script 已注入');
+        return true;
+      } else {
+        check1El.className = 'status error';
+        check1El.innerHTML = '❌ Content Script 未注入<br>没有检测到 InputMonitor 实例';
+        log('❌ Content Script 未注入');
+        showSolution('content-script');
+        return false;
+      }
+    }
+    
+    function checkChromeAPI() {
+      const check2El = document.getElementById('check2');
+      
+      if (typeof chrome !== 'undefined' && chrome.runtime) {
+        check2El.className = 'status success';
+        check2El.innerHTML = '✅ Chrome 扩展 API 可用';
+        log('✅ Chrome 扩展 API 可用');
+        
+        // 尝试与 background 通信
+        chrome.runtime.sendMessage({ type: 'getSettings' }, (response) => {
+          if (chrome.runtime.lastError) {
+            log('❌ 通信失败: ' + chrome.runtime.lastError.message);
+          } else {
+            log('✅ 与 Background 通信成功');
+            log('Settings: ' + JSON.stringify(response));
+          }
+        });
+        
+        return true;
+      } else {
+        check2El.className = 'status error';
+        check2El.innerHTML = '❌ Chrome 扩展 API 不可用';
+        log('❌ Chrome 扩展 API 不可用');
+        showSolution('chrome-api');
+        return false;
+      }
+    }
+    
+    function showSolution(problem) {
+      const solutionEl = document.getElementById('solution');
+      
+      if (problem === 'content-script') {
+        solutionEl.innerHTML = `
+          <div class="status error">
+            <h3>⚠️ Content Script 未注入</h3>
+            <p><strong>可能的原因：</strong></p>
+            <ol>
+              <li>扩展未正确加载</li>
+              <li>Content Script 有错误</li>
+              <li>页面刷新时 Content Script 还未加载</li>
+            </ol>
+            <p><strong>解决方案：</strong></p>
+            <ol>
+              <li>打开 <code>chrome://extensions/</code></li>
+              <li>找到"中文输入统计"扩展</li>
+              <li>点击"重新加载"按钮（刷新图标）</li>
+              <li>等待几秒钟</li>
+              <li>刷新本页面（F5）</li>
+            </ol>
+            <p><strong>如果仍然失败：</strong></p>
+            <ol>
+              <li>点击扩展卡片上的"service worker"链接</li>
+              <li>查看 Console 是否有错误</li>
+              <li>在本页面按 F12，查看 Console 是否有错误</li>
+            </ol>
+          </div>
+        `;
+      } else if (problem === 'chrome-api') {
+        solutionEl.innerHTML = `
+          <div class="status error">
+            <h3>⚠️ Chrome 扩展 API 不可用</h3>
+            <p><strong>可能的原因：</strong></p>
+            <ol>
+              <li>Content Script 未注入到当前页面</li>
+              <li>扩展未正确加载</li>
+            </ol>
+            <p><strong>解决方案：</strong></p>
+            <ol>
+              <li>打开 <code>chrome://extensions/</code></li>
+              <li>确认"中文输入统计"扩展已启用</li>
+              <li>点击"重新加载"按钮</li>
+              <li>刷新本页面（F5）</li>
+            </ol>
+          </div>
+        `;
+      }
+    }
+    
+    // 监听输入事件
+    const testInput = document.getElementById('test-input');
+    let lastValue = '';
+    
+    testInput.addEventListener('input', (event) => {
+      const currentValue = event.target.value;
+      const added = currentValue.slice(lastValue.length);
+      
+      if (added) {
+        const chineseChars = added.match(/[\u4e00-\u9fa5]+/g);
+        if (chineseChars) {
+          const text = chineseChars.join('');
+          log(`检测到中文输入: "${text}"`);
+        }
+      }
+      
+      lastValue = currentValue;
+    });
+    
+    // 页面加载时自动检查
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        checkContentScript();
+        checkChromeAPI();
+      }, 1000); // 延迟 1 秒，确保 Content Script 有时间加载
+    });
+  </script>
+</body>
+</html>

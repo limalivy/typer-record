@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>中文输入统计</title>
+  <link rel="stylesheet" href="../../styles/base.css">
+  <style>
+    body {
+      width: 320px;
+      padding: var(--spacing-lg);
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: var(--spacing-lg);
+    }
+    
+    .header h1 {
+      font-size: 21px;
+      font-weight: 600;
+      margin-bottom: var(--spacing-sm);
+    }
+    
+    .buttons {
+      display: flex;
+      gap: var(--spacing-sm);
+      margin-bottom: var(--spacing-lg);
+    }
+    
+    .buttons button {
+      flex: 1;
+    }
+    
+    .stats-section h2 {
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: var(--spacing-md);
+    }
+    
+    .stat-item {
+      display: flex;
+      justify-content: space-between;
+      padding: var(--spacing-sm) 0;
+      border-bottom: 1px solid var(--color-divider-soft);
+    }
+    
+    .stat-item:last-child {
+      border-bottom: none;
+    }
+    
+    .stat-label {
+      color: var(--color-ink);
+    }
+    
+    .stat-value {
+      color: var(--color-primary);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>中文输入统计</h1>
+    <div style="font-size: 12px; color: var(--color-ink-muted-48);">
+      v<span id="version">-</span>
+    </div>
+  </div>
+  
+  <div class="buttons">
+    <button class="button-secondary" id="settingsBtn">设置</button>
+    <button class="button-primary" id="statisticsBtn">统计</button>
+  </div>
+  
+  <div class="stats-section">
+    <h2>今日数据</h2>
+    <div class="stat-item">
+      <span class="stat-label">慢字</span>
+      <span class="stat-value" id="slowWordsCount">0 次</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">错字</span>
+      <span class="stat-value" id="errorWordsCount">0 次</span>
+    </div>
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html>

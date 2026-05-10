@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>扩展加载检查清单</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f5f5f7;
+    }
+    
+    h1 {
+      color: #1d1d1f;
+      text-align: center;
+    }
+    
+    .warning {
+      background: #fff3cd;
+      border: 1px solid #ffeeba;
+      color: #856404;
+      padding: 20px;
+      border-radius: 11px;
+      margin: 20px 0;
+    }
+    
+    .checklist {
+      background: white;
+      padding: 20px;
+      border-radius: 11px;
+      margin: 20px 0;
+    }
+    
+    .checklist h2 {
+      margin-top: 0;
+      color: #1d1d1f;
+      border-bottom: 2px solid #e0e0e0;
+      padding-bottom: 10px;
+    }
+    
+    .check-item {
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: 2px solid #e0e0e0;
+    }
+    
+    .check-item.pending {
+      border-color: #ffc107;
+      background: #fff9e6;
+    }
+    
+    .check-item.success {
+      border-color: #28a745;
+      background: #d4edda;
+    }
+    
+    .check-item.error {
+      border-color: #dc3545;
+      background: #f8d7da;
+    }
+    
+    .step-number {
+      display: inline-block;
+      width: 30px;
+      height: 30px;
+      background: #0066cc;
+      color: white;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 30px;
+      margin-right: 10px;
+      font-weight: bold;
+    }
+    
+    .step-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    
+    .step-content {
+      margin-left: 40px;
+      line-height: 1.8;
+    }
+    
+    code {
+      background: #f5f5f7;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+      color: #d63384;
+    }
+    
+    .screenshot {
+      background: #f5f5f7;
+      padding: 10px;
+      border-radius: 8px;
+      margin: 10px 0;
+      border: 1px dashed #ccc;
+      text-align: center;
+      color: #666;
+    }
+    
+    .button {
+      background: #0066cc;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 10px 5px;
+      display: inline-block;
+      text-decoration: none;
+    }
+    
+    .button:hover {
+      background: #0052a3;
+    }
+    
+    .button.success {
+      background: #28a745;
+    }
+    
+    .button.danger {
+      background: #dc3545;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔍 扩展加载检查清单</h1>
+  
+  <div class="warning">
+    <h3>⚠️ 重要提示</h3>
+    <p>您看到的版本是 <strong>v1.0.0</strong>，但最新版本是 <strong>v1.0.1</strong>。</p>
+    <p>这说明扩展没有重新加载，或者加载失败。请按照以下步骤逐一检查。</p>
+  </div>
+  
+  <div class="checklist">
+    <h2>📋 检查步骤</h2>
+    
+    <div class="check-item pending">
+      <div class="step-title">
+        <span class="step-number">1</span>
+        打开扩展管理页面
+      </div>
+      <div class="step-content">
+        <p>在浏览器地址栏输入：<code>chrome://extensions/</code></p>
+        <p>确认页面打开了扩展管理界面。</p>
+      </div>
+    </div>
+    
+    <div class="check-item pending">
+      <div class="step-title">
+        <span class="step-number">2</span>
+        开启开发者模式
+      </div>
+      <div class="step-content">
+        <p>在扩展管理页面右上角，找到"开发者模式"开关。</p>
+        <p>确保它是<strong>开启</strong>状态（蓝色）。</p>
+        <div class="screenshot">[ 开发者模式开关应该在这里 ]</div>
+      </div>
+    </div>
+    
+    <div class="check-item pending">
+      <div class="step-title">
+        <span class="step-number">3</span>
+        检查扩展是否存在
+      </div>
+      <div class="step-content">
+        <p>在扩展列表中查找"中文输入统计"扩展。</p>
+        <p><strong>如果找不到扩展</strong>：</p>
+        <ol>
+          <li>点击"加载已解压的扩展程序"按钮</li>
+          <li>选择项目目录：<code>g:\workspace\my_web_input</code></li>
+          <li>点击"选择文件夹"</li>
+        </ol>
+        <p><strong>如果扩展存在</strong>：</p>
+        <ol>
+          <li>确认扩展开关是<strong>开启</strong>状态（蓝色）</li>
+          <li>查看扩展卡片上的版本号</li>
+        </ol>
+      </div>
+    </div>
+    
+    <div class="check-item pending">
+      <div class="step-title">
+        <span class="step-number">4</span>
+        检查扩展版本号
+      </div>
+      <div class="step-content">
+        <p>在扩展卡片上查看版本号。</p>
+        <p><strong>预期版本</strong>：<code>v1.0.1</code></p>
+        <p><strong>如果版本是 v1.0.0</strong>：</p>
+        <ol>
+          <li>说明扩展没有重新加载</li>
+          <li>请继续下一步</li>
+        </ol>
+      </div>
+    </div>
+    
+    <div class="check-item pending">
+      <div class="step-title">
+        <span class="step-number">5</span>
+        重新加载扩展
+      </div>
+      <div class="step-content">
+        <p><strong>这是最重要的一步！</strong></p>
+        <ol>
+          <li>在扩展卡片上找到<strong>"重新加载"按钮</strong>（刷新图标 🔄）</li>
+          <li>点击它</li>
+          <li>等待几秒钟</li>
+          <li>查看版本号是否变为 <code>v1.0.1</code></li>
+        </ol>
+        <div class="screenshot">[ 重新加载按钮在扩展卡片的右下角 ]</div>
+      </div>
+    </div>
+    
+    <div class="check-item pending">
+      <div class="step-title">
+        <span class="step-number">6</span>
+        检查错误信息
+      </div>
+      <div class="step-content">
+        <p>重新加载后，查看扩展卡片上是否有错误提示。</p>
+        <p><strong>如果有错误</strong>：</p>
+        <ul>
+          <li>点击"错误"按钮查看详细信息</li>
+          <li>截图错误信息</li>
+          <li>告诉我具体的错误内容</li>
+        </ul>
+        <p><strong>如果没有错误</strong>：</p>
+        <ul>
+          <li>版本号应该显示 <code>v1.0.1</code></li>
+          <li>继续下一步</li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="check-item pending">
+      <div class="step-title">
+        <span class="step-number">7</span>
+        检查 Service Worker
+      </div>
+      <div class="step-content">
+        <p>在扩展卡片上，找到蓝色的<strong>"service worker"链接</strong>。</p>
+        <ol>
+          <li>点击"service worker"链接</li>
+          <li>会打开开发者工具</li>
+          <li>查看 Console 标签</li>
+          <li>确认没有红色错误信息</li>
+        </ol>
+        <p><strong>如果有错误</strong>：</p>
+        <ul>
+          <li>截图错误信息</li>
+          <li>告诉我具体的错误内容</li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="check-item pending">
+      <div class="step-title">
+        <span class="step-number">8</span>
+        刷新测试页面
+      </div>
+      <div class="step-content">
+        <p>回到测试页面：</p>
+        <p><code>http://127.0.0.1:8080/debug.html</code></p>
+        <ol>
+          <li>按 <code>F5</code> 或 <code>Ctrl+R</code> 刷新页面</li>
+          <li>查看运行日志</li>
+        </ol>
+        <p><strong>预期结果</strong>：</p>
+        <ul>
+          <li>✅ Chrome 扩展 API 可用</li>
+          <li>✅ 扩展工作正常</li>
+        </ul>
+        <p><strong>如果仍然失败</strong>：</p>
+        <ul>
+          <li>查看浏览器 Console（F12）的错误信息</li>
+          <li>截图所有错误</li>
+          <li>告诉我具体的错误内容</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  
+  <div class="checklist">
+    <h2>🎯 验证成功标准</h2>
+    
+    <div class="check-item">
+      <div class="step-content">
+        <p><strong>扩展管理页面</strong>：</p>
+        <ul>
+          <li>✅ 版本号显示 <code>v1.0.1</code></li>
+          <li>✅ 没有错误提示</li>
+          <li>✅ Service Worker 正常运行</li>
+        </ul>
+        
+        <p><strong>测试页面</strong>：</p>
+        <ul>
+          <li>✅ Chrome 扩展 API 可用</li>
+          <li>✅ 扩展工作正常</li>
+          <li>✅ 没有错误信息</li>
+        </ul>
+        
+        <p><strong>Popup 页面</strong>：</p>
+        <ul>
+          <li>✅ 点击扩展图标可以看到 Popup</li>
+          <li>✅ 版本号显示 <code>v1.0.1</code></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  
+  <div class="checklist">
+    <h2>📞 如果仍然失败</h2>
+    
+    <div class="check-item error">
+      <div class="step-content">
+        <p>如果按照以上步骤操作后仍然失败，请提供以下信息：</p>
+        
+        <ol>
+          <li><strong>扩展管理页面截图</strong>：
+            <ul>
+              <li>显示"中文输入统计"扩展的状态</li>
+              <li>显示版本号</li>
+              <li>显示是否有错误</li>
+            </ul>
+          </li>
+          
+          <li><strong>Service Worker Console 截图</strong>：
+            <ul>
+              <li>点击"service worker"后看到的错误</li>
+            </ul>
+          </li>
+          
+          <li><strong>浏览器 Console 截图</strong>：
+            <ul>
+              <li>在测试页面按 F12 看到的错误</li>
+            </ul>
+          </li>
+          
+          <li><strong>具体的错误信息</strong>：
+            <ul>
+              <li>完整的错误文本</li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </div>
+  
+  <div style="text-align: center; margin-top: 30px;">
+    <a href="http://127.0.0.1:8080/debug.html" class="button">打开调试工具</a>
+    <a href="http://127.0.0.1:8080/quick-test.html" class="button success">打开快速测试</a>
+  </div>
+</body>
+</html>

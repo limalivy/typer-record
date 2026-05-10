@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>扩展加载问题诊断</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 900px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f5f5f7;
+    }
+    
+    h1 {
+      color: #dc3545;
+      text-align: center;
+    }
+    
+    .critical {
+      background: #f8d7da;
+      border: 3px solid #dc3545;
+      color: #721c24;
+      padding: 30px;
+      border-radius: 11px;
+      margin: 20px 0;
+    }
+    
+    .critical h2 {
+      margin-top: 0;
+      color: #dc3545;
+    }
+    
+    .step {
+      background: white;
+      padding: 25px;
+      border-radius: 11px;
+      margin: 20px 0;
+      border-left: 5px solid #0066cc;
+    }
+    
+    .step h3 {
+      margin-top: 0;
+      color: #0066cc;
+    }
+    
+    .step-number {
+      display: inline-block;
+      width: 40px;
+      height: 40px;
+      background: #0066cc;
+      color: white;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 40px;
+      font-size: 20px;
+      font-weight: bold;
+      margin-right: 15px;
+    }
+    
+    ol, ul {
+      line-height: 2;
+    }
+    
+    code {
+      background: #f5f5f7;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-family: monospace;
+      color: #d63384;
+      font-size: 16px;
+    }
+    
+    .highlight {
+      background: #fff3cd;
+      padding: 15px;
+      border-radius: 8px;
+      margin: 15px 0;
+      border-left: 4px solid #ffc107;
+    }
+    
+    .button {
+      display: inline-block;
+      background: #0066cc;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 8px;
+      text-decoration: none;
+      margin: 10px 5px;
+    }
+    
+    .button:hover {
+      background: #0052a3;
+    }
+  </style>
+</head>
+<body>
+  <h1>🚨 扩展加载问题诊断</h1>
+  
+  <div class="critical">
+    <h2>关键发现</h2>
+    <ul>
+      <li><code>window.inputMonitor = undefined</code> → Content Script 未注入</li>
+      <li><code>chrome = object</code> → Chrome 对象存在</li>
+      <li><code>chrome.runtime = undefined</code> → 扩展上下文不可用</li>
+    </ul>
+    <p><strong>结论</strong>：扩展没有正确加载到页面中。</p>
+  </div>
+  
+  <div class="step">
+    <h3><span class="step-number">1</span>检查扩展是否真的加载了</h3>
+    <ol>
+      <li>打开 <code>chrome://extensions/</code></li>
+      <li>确认看到"中文输入统计"扩展</li>
+      <li>确认扩展的开关是<strong>蓝色</strong>（开启状态）</li>
+      <li>确认版本号是 <strong>1.0.2</strong></li>
+    </ol>
+    
+    <div class="highlight">
+      <strong>如果没有看到扩展</strong>：
+      <ol>
+        <li>点击"加载已解压的扩展程序"</li>
+        <li>选择目录：<code>g:\workspace\my_web_input</code></li>
+        <li>点击"选择文件夹"</li>
+      </ol>
+    </div>
+  </div>
+  
+  <div class="step">
+    <h3><span class="step-number">2</span>检查扩展是否有错误</h3>
+    <ol>
+      <li>在扩展卡片上，查看是否有红色的<strong>"错误"</strong>按钮</li>
+      <li>如果有，点击它查看错误详情</li>
+      <li>截图错误信息</li>
+    </ol>
+    
+    <div class="highlight">
+      <strong>常见错误</strong>：
+      <ul>
+        <li><code>Manifest file is invalid</code> - manifest.json 格式错误</li>
+        <li><code>Content script load failed</code> - content.js 有错误</li>
+        <li><code>Icon not found</code> - 图标文件不存在</li>
+      </ul>
+    </div>
+  </div>
+  
+  <div class="step">
+    <h3><span class="step-number">3</span>检查 Service Worker</h3>
+    <ol>
+      <li>在扩展卡片上，找到蓝色的<strong>"service worker"</strong>链接</li>
+      <li>点击它，会打开开发者工具</li>
+      <li>查看 Console 标签</li>
+    </ol>
+    
+    <div class="highlight">
+      <strong>预期输出</strong>：
+      <pre>Settings updated to version 1.0.2</pre>
+      
+      <strong>如果看到错误</strong>：
+      <ul>
+        <li>截图错误信息</li>
+        <li>告诉我具体的错误内容</li>
+      </ul>
+    </div>
+  </div>
+  
+  <div class="step">
+    <h3><span class="step-number">4</span>检查文件是否存在</h3>
+    <p>确认以下文件存在：</p>
+    <ul>
+      <li><code>g:\workspace\my_web_input\manifest.json</code></li>
+      <li><code>g:\workspace\my_web_input\src\content\content.js</code></li>
+      <li><code>g:\workspace\my_web_input\src\background\background.js</code></li>
+      <li><code>g:\workspace\my_web_input\icons\icon16.png</code></li>
+      <li><code>g:\workspace\my_web_input\icons\icon48.png</code></li>
+      <li><code>g:\workspace\my_web_input\icons\icon128.png</code></li>
+    </ul>
+  </div>
+  
+  <div class="step">
+    <h3><span class="step-number">5</span>重新加载扩展（重要！）</h3>
+    <ol>
+      <li>在 <code>chrome://extensions/</code> 页面</li>
+      <li>找到"中文输入统计"扩展</li>
+      <li>点击<strong>"移除"</strong>按钮</li>
+      <li>确认移除</li>
+      <li>点击<strong>"加载已解压的扩展程序"</strong></li>
+      <li>选择目录：<code>g:\workspace\my_web_input</code></li>
+      <li>点击"选择文件夹"</li>
+      <li>等待扩展加载完成</li>
+      <li>确认没有错误提示</li>
+      <li>刷新测试页面（F5）</li>
+    </ol>
+  </div>
+  
+  <div class="step">
+    <h3><span class="step-number">6</span>检查 Chrome 版本</h3>
+    <ol>
+      <li>在地址栏输入 <code>chrome://version/</code></li>
+      <li>查看版本号</li>
+    </ol>
+    
+    <div class="highlight">
+      <strong>要求</strong>：Chrome 版本必须 >= 88（支持 Manifest V3）
+    </div>
+  </div>
+  
+  <div class="step">
+    <h3><span class="step-number">7</span>检查是否有扩展冲突</h3>
+    <ol>
+      <li>在 <code>chrome://extensions/</code> 页面</li>
+      <li>暂时禁用所有其他扩展</li>
+      <li>只保留"中文输入统计"扩展</li>
+      <li>刷新测试页面</li>
+    </ol>
+  </div>
+  
+  <div class="step">
+    <h3><span class="step-number">8</span>尝试在真实网站上测试</h3>
+    <p>有时候本地服务器（127.0.0.1）可能有特殊限制，尝试在真实网站上测试：</p>
+    <ol>
+      <li>打开 <code>https://www.baidu.com</code></li>
+      <li>按 F12 打开开发者工具</li>
+      <li>在 Console 中输入：<code>window.inputMonitor</code></li>
+      <li>查看是否有输出</li>
+    </ol>
+  </div>
+  
+  <div style="text-align: center; margin-top: 40px;">
+    <a href="http://127.0.0.1:8080/simple-test.html" class="button">重新测试</a>
+    <a href="chrome://extensions/" class="button">打开扩展管理</a>
+  </div>
+  
+  <div class="critical" style="margin-top: 40px;">
+    <h2>如果以上步骤都正常，但仍然失败</h2>
+    <p>请提供以下信息：</p>
+    <ol>
+      <li>扩展管理页面的截图（显示扩展状态）</li>
+      <li>扩展卡片上是否有"错误"按钮</li>
+      <li>Service Worker Console 的截图</li>
+      <li>Chrome 版本号</li>
+      <li>在百度上测试的结果（步骤 8）</li>
+    </ol>
+  </div>
+</body>
+</html>
